@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لمسه قرآنيه</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#2E6B2E" />
+  <style>
+    :root { --bg:#F8F7F2; --green:#2E6B2E; --gold:#C89D3C; --card:#FFFFFF; --text:#1F2937; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,Segoe UI,Tahoma,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); padding-bottom:78px; }
+    header { background:var(--green); color:#fff; padding:14px 16px; font-weight:700; display:flex; justify-content:space-between; align-items:center; }
+    main { padding:16px; max-width:720px; margin:auto; }
+    .card { background:var(--card); border-radius:14px; padding:16px; margin-bottom:12px; box-shadow:0 2px 8px rgba(0,0,0,.05); }
+    .btn { background:var(--green); color:#fff; border:none; border-radius:10px; padding:11px 14px; font-weight:700; cursor:pointer; }
+    .btn.outline { background:transparent; color:var(--green); border:1.5px solid var(--green); }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+    .tile { border-radius:12px; padding:16px; color:#fff; font-weight:700; text-align:center; }
+    .page { display:none; } .page.active { display:block; }
+    nav { position:fixed; bottom:0; left:0; right:0; background:#141716; color:#fff; display:grid; grid-template-columns:repeat(5,1fr); padding:8px 4px; z-index:20; }
+    nav button { background:none; border:none; color:#cbd5e1; font-size:12px; cursor:pointer; padding:4px; }
+    nav button.active { color:#fff; font-weight:700; border-top:2px solid var(--gold); }
+    .mushaf-frame { border:3px solid var(--gold); border-radius:14px; background:#FFFDF7; padding:18px; min-height:280px; }
+  </style>
+</head>
+<body>
+  <header>
+    <span id="hdrTitle">لمسه قرآنيه</span>
+    <button class="btn outline" style="color:#fff;border-color:#fff;padding:5px 10px" onclick="toggleLang()">EN / عربي</button>
+  </header>
+
+  <main>
+    <section id="p-wird" class="page active">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div><strong id="surahName">سورة الفاتحة</strong><div id="pageMeta" style="font-size:13px;color:#555">صفحة 1 • الجزء 1</div></div>
+          <button class="btn outline" onclick="saveBookmark()">حفظ الموضع</button>
+        </div>
+      </div>
+      <div class="mushaf-frame" id="mushafView">
+        <p style="text-align:center;color:#555">مكان عرض صفحة المصحف المصورة (604 صفحة) — ارفع صور الصفحات داخل مجلد <code>pages/</code> لتظهر بملء الإطار.</p>
+      </div>
+      <div class="row" style="margin-top:12px;justify-content:space-between">
+        <button class="btn" onclick="changePage(-1)">السابق</button>
+        <span id="savedInfo" style="font-size:13px;color:#2E6B2E"></span>
+        <button class="btn" onclick="changePage(1)">التالي</button>
+      </div>
+    </section>
+
+    <section id="p-athkar" class="page">
+      <div class="grid">
+        <div class="tile" style="background:#1D4ED8">أذكار الصباح</div>
+        <div class="tile" style="background:#5B21B6">أذكار المساء</div>
+        <div class="tile" style="background:#15803D">بعد الصلاة</div>
+        <div class="tile" style="background:#9333EA">أذكار النوم</div>
+        <div class="tile" style="background:#0284C7">الاستيقاظ</div>
+        <div class="tile" style="background:#D97706">أذكار المسجد</div>
+        <div class="tile" style="background:#4D7C0F">أدعية قرآنية</div>
+        <div class="tile" style="background:#0F766E">الرقية الشرعية</div>
+      </div>
+    </section>
+
+    <section id="p-prayer" class="page">
+      <div class="card">
+        <h3>مواقيت الصلاة والموقع</h3>
+        <p id="locStatus">المدينة الافتراضية: الأقصر (مصر)</p>
+        <button class="btn" onclick="detectLocation()">تحديد الموقع تلقائياً</button>
+      </div>
+      <div class="card">
+        <h3>اتجاه القبلة</h3>
+        <p id="qiblaDeg">زاوية القبلة التقريبية: 135°</p>
+      </div>
+    </section>
+
+    <section id="p-index" class="page">
+      <div class="card"><h3>الفهرس (السور والأجزاء)</h3><div id="indexList"></div></div>
+    </section>
+
+    <section id="p-more" class="page">
+      <div class="card">
+        <h3>دعم التطبيق</h3>
+        <p>رقم إنستا باي / المحفظة: <strong id="payNum">01002976458</strong></p>
+        <div class="row" style="margin-bottom:10px">
+          <button class="btn outline" onclick="copyPay('إنستا باي')">إنستا باي</button>
+          <button class="btn outline" onclick="copyPay('المحفظة')">المحفظة</button>
+        </div>
+        <div class="row">
+          <button class="btn outline" onclick="setAmt(50)">50</button>
+          <button class="btn outline" onclick="setAmt(100)">100</button>
+          <button class="btn outline" onclick="setAmt(150)">150</button>
+          <button class="btn outline" onclick="setAmt(200)">200</button>
+          <button class="btn outline" onclick="setAmt(250)">250</button>
+        </div>
+        <p id="amtInfo" style="margin-top:8px;color:#2E6B2E"></p>
+      </div>
+      <div class="card">
+        <h3>إعداد الختمة (30 يوماً)</h3>
+        <div class="row">
+          <label>الأيام: <input id="daysInput" type="number" min="1" max="365" value="30" style="width:70px"></label>
+          <label>الأجزاء/اليوم: <input id="juzInput" type="number" min="1" max="30" value="1" style="width:65px"></label>
+          <button class="btn" onclick="saveKhatmah()">حفظ</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>تطبيق لمسه قرآنيه</h3>
+        <div class="row">
+          <a class="btn" href="https://wa.me/201155852870" target="_blank" rel="noopener">واتساب</a>
+          <button class="btn outline" onclick="shareApp()">انشر التطبيق</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="active" onclick="openTab('p-wird',this)">ورد اليوم</button>
+    <button onclick="openTab('p-athkar',this)">الأذكار</button>
+    <button onclick="openTab('p-prayer',this)">الصلاة</button>
+    <button onclick="openTab('p-index',this)">الفهرس</button>
+    <button onclick="openTab('p-more',this)">المزيد</button>
+  </nav>
+
+  <script>
+    let page = Number(localStorage.getItem('lamsa_page') || 1);
+    const surahs = ['الفاتحة','البقرة','آل عمران','النساء','المائدة','الأنعام','الأعراف','الأنفال','التوبة','يونس'];
+    function openTab(id,btn){
+      document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    function renderPage(){
+      page = Math.min(604, Math.max(1, page));
+      const juz = Math.min(30, Math.ceil(page / 20));
+      const sName = page === 1 ? 'سورة الفاتحة' : (page === 2 ? 'سورة البقرة' : `صفحة ${page}`);
+      document.getElementById('surahName').textContent = sName;
+      document.getElementById('pageMeta').textContent = `صفحة ${page} • الجزء ${juz}`;
+      document.getElementById('mushafView').innerHTML = `<img src="./pages/${page}.jpg" alt="صفحة ${page}" style="width:100%;border-radius:10px" onerror="this.replaceWith(Object.assign(document.createElement('p'),{textContent:'صفحة ${page} — أضف صور المصحف في مجلد pages/ للعرض الكامل أوفلاين'}))">`;
+    }
+    function changePage(d){ page += d; renderPage(); }
+    function saveBookmark(){ localStorage.setItem('lamsa_page', page); document.getElementById('savedInfo').textContent = `تم حفظ الصفحة ${page}`; }
+    function copyPay(via){ navigator.clipboard?.writeText('01002976458'); alert(`${via}: تم نسخ الرقم 01002976458`); }
+    function setAmt(v){ document.getElementById('amtInfo').textContent = `المبلغ المختار: ${v} ج.م (مرة واحدة)`; }
+    function saveKhatmah(){ localStorage.setItem('lamsa_khatmah', JSON.stringify({days:daysInput.value,juz:juzInput.value})); alert('تم حفظ إعداد الختمة'); }
+    function detectLocation(){
+      if(!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(pos=>{
+        locStatus.textContent = `الإحداثيات: ${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`;
+      },()=>{ locStatus.textContent = 'تعذر الوصول للموقع — تم الإبقاء على الأقصر'; });
+    }
+    function shareApp(){
+      const url = location.href;
+      if(navigator.share) navigator.share({title:'لمسه قرآنيه',url});
+      else { navigator.clipboard?.writeText(url); alert('تم نسخ رابط التطبيق'); }
+    }
+    function toggleLang(){
+      const isAr = document.documentElement.lang === 'ar';
+      document.documentElement.lang = isAr ? 'en' : 'ar';
+      document.documentElement.dir = isAr ? 'ltr' : 'rtl';
+      hdrTitle.textContent = isAr ? 'Lamsa Qurania' : 'لمسه قرآنيه';
+    }
+    indexList.innerHTML = surahs.map((s,i)=>`<div style="padding:8px 0;border-bottom:1px solid #eee">${i+1}. ${s}</div>`).join('');
+    renderPage();
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  </script>
+</body>
+</html>
