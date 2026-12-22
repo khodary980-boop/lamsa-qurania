@@ -1,0 +1,27 @@
+{
+  "name": "لمسه قرآنيه",
+  "short_name": "لمسه قرآنيه",
+  "description": "تطبيق ويب تقدمي للختمة والأذكار ومواقيت الصلاة والقبلة يعمل أوفلاين",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8F7F2",
+  "theme_color": "#2E6B2E",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
